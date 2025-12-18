@@ -172,3 +172,68 @@ export async function getSubevents(eventId?: string) {
     return [];
   }
 }
+
+/**
+ * Fetch highlights (premium or regular) with context filtering
+ */
+export async function getHighlights(filters?: {
+  place_type?: string;
+  level?: string;
+  context?: string;
+  context_id?: number;
+  section_id?: number;
+  limit?: number;
+}) {
+  try {
+    const params = new URLSearchParams();
+    if (filters?.place_type) params.append('place_type', filters.place_type);
+    if (filters?.level) params.append('level', filters.level);
+    if (filters?.context) params.append('context', filters.context);
+    if (filters?.context_id) params.append('context_id', String(filters.context_id));
+    if (filters?.section_id) params.append('section_id', String(filters.section_id));
+    if (filters?.limit) params.append('limit', String(filters.limit));
+    
+    const url = `${API_BASE_URL}/api/public/highlights${params.toString() ? `?${params}` : ''}`;
+    
+    const res = await fetch(url, {
+      next: { revalidate: 60 }, // Cache for 60 seconds
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!res.ok) {
+      console.error(`Failed to fetch highlights: ${res.status}`);
+      return [];
+    }
+    
+    return res.json();
+  } catch (error) {
+    console.error('Error fetching highlights:', error);
+    return [];
+  }
+}
+
+/**
+ * Fetch homepage listing (featured businesses and attractions)
+ */
+export async function getHomePageListing(limit = 50) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/public/homepage-listing?limit=${limit}`, {
+      next: { revalidate: 60 }, // Cache for 60 seconds
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!res.ok) {
+      console.error(`Failed to fetch homepage listing: ${res.status}`);
+      return [];
+    }
+    
+    return res.json();
+  } catch (error) {
+    console.error('Error fetching homepage listing:', error);
+    return [];
+  }
+}

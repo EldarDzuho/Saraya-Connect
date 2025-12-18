@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Business } from "../lib/types";
 import { MapPin } from "lucide-react";
-import ReactCardFlip from "react-card-flip";
+import { isOpenNow } from "../lib/time";
 import { useRouter } from "next/navigation";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
@@ -50,20 +50,7 @@ export default function CategorySection({ businesses }: Props) {
     return () => clearInterval(flipInterval);
   }, [filteredBusinesses.length]);
 
-  function isOpenNow(workingHours?: string) {
-    if (!workingHours) return false;
-    const currentTime = new Date();
-    const nowH = currentTime.getHours();
-    const nowM = currentTime.getMinutes();
-    const [start, end] = workingHours.split("-");
-    if (!start || !end) return false;
-    const [startH, startM] = start.split(":").map(Number);
-    const [endH, endM] = end.split(":").map(Number);
-    const startTotal = startH * 60 + startM;
-    const endTotal = endH * 60 + endM;
-    const nowTotal = nowH * 60 + nowM;
-    return nowTotal >= startTotal && nowTotal <= endTotal;
-  }
+  // Using centralized `isOpenNow` from app/lib/time
 
   const visibleBusinesses = filteredBusinesses.slice(visibleIndex, visibleIndex + 4);
 
@@ -79,7 +66,7 @@ export default function CategorySection({ businesses }: Props) {
                 (prev - 4 + filteredBusinesses.length) % filteredBusinesses.length
               )
             }
-            className="bg-purple-600 p-2 rounded-full shadow-md hover:bg-purple-500 transition-colors"
+            className="bg-black p-2 rounded-full shadow-md hover:bg-gray-900 transition-colors"
             aria-label="Previous"
           >
             <FaChevronLeft className="text-white" />
@@ -88,7 +75,7 @@ export default function CategorySection({ businesses }: Props) {
             onClick={() =>
               setVisibleIndex((prev) => (prev + 4) % filteredBusinesses.length)
             }
-            className="bg-purple-600 p-2 rounded-full shadow-md hover:bg-purple-500 transition-colors"
+            className="bg-black p-2 rounded-full shadow-md hover:bg-gray-900 transition-colors"
             aria-label="Next"
           >
             <FaChevronRight className="text-white" />
@@ -158,65 +145,33 @@ export default function CategorySection({ businesses }: Props) {
                 ${isWideMobile ? "col-span-2" : "col-span-1"}
               `}
             >
-              <ReactCardFlip isFlipped={flipped} flipDirection="horizontal">
-                {/* FRONT */}
-                <div className="relative w-full h-[35vh] md:h-[45vh] rounded-2xl">
-                  <Image
-                    src={(b.images && Array.isArray(b.images) && b.images[0]) || "https://dummyimage.com/720x540"}
-                    alt={b.name}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 33vw"
-                    className="object-cover w-full h-full rounded-2xl"
-                  />
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/80 to-transparent p-4 flex flex-col gap-2 text-white rounded-b-2xl">
-                    <h3 className="text-[2vh] font-semibold">{b.name}</h3>
-                    <div className="flex items-center gap-2 text-[1.3vh] opacity-90">{b.categoryId}</div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-[1.3vh] opacity-90">
-                        <MapPin className="w-4 h-4" />
-                        <span>{b.address}</span>
-                      </div>
-                      <span
-                        className={`text-[1.3vh] font-semibold ${
-                          isOpenNow(b.workingHours) ? "text-green-400" : "text-red-500"
-                        }`}
-                      >
-                        {isOpenNow(b.workingHours) ? "Open Now" : "Closed Now"}
-                      </span>
+              {/* Card content */}
+              <div className="relative w-full h-[35vh] md:h-[45vh] rounded-2xl">
+                <Image
+                  src={(b.images && Array.isArray(b.images) && b.images[0]) || "https://dummyimage.com/720x540"}
+                  alt={b.name}
+                  fill
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  className="object-cover w-full h-full rounded-2xl"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/80 to-transparent p-4 flex flex-col gap-2 text-white rounded-b-2xl">
+                  <h3 className="text-[2vh] font-semibold">{b.name}</h3>
+                  <div className="flex items-center gap-2 text-[1.3vh] opacity-90">{b.categoryId}</div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-[1.3vh] opacity-90">
+                      <MapPin className="w-4 h-4" />
+                      <span>{b.address}</span>
                     </div>
+                    <span
+                      className={`text-[1.3vh] font-semibold ${
+                        isOpenNow(b.workingHours) ? "text-green-400" : "text-red-500"
+                      }`}
+                    >
+                      {isOpenNow(b.workingHours) ? "Open Now" : "Closed Now"}
+                    </span>
                   </div>
                 </div>
-
-                {/* BACK */}
-                {backBiz && (
-                  <div className="relative w-full h-[35vh] md:h-[45vh] rounded-2xl">
-                    <Image
-                      src={(backBiz.images && Array.isArray(backBiz.images) && backBiz.images[0]) || "https://dummyimage.com/720x540"}
-                      alt={backBiz.name}
-                      fill
-                      sizes="(max-width: 768px) 50vw, 33vw"
-                      className="object-cover w-full h-full rounded-2xl"
-                    />
-                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/80 to-transparent p-4 flex flex-col gap-2 text-white rounded-b-2xl">
-                      <h3 className="text-[2vh] font-semibold">{backBiz.name}</h3>
-                      <div className="flex items-center gap-2 text-[1.3vh] opacity-90">{backBiz.categoryId}</div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-[1.3vh] opacity-90">
-                          <MapPin className="w-4 h-4" />
-                          <span>{backBiz.address}</span>
-                        </div>
-                        <span
-                          className={`text-[1.3vh] font-semibold ${
-                            isOpenNow(backBiz.workingHours) ? "text-green-400" : "text-red-500"
-                          }`}
-                        >
-                          {isOpenNow(backBiz.workingHours) ? "Open Now" : "Closed Now"}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </ReactCardFlip>
+              </div>
             </div>
           );
         })}

@@ -1,5 +1,7 @@
 // src/lib/types.ts
 
+import { ReactNode } from 'react';
+
 export interface Subcategory {
   id: string;
   name: string;
@@ -56,6 +58,8 @@ export interface AttractiveLocation {
   images: string[];
   featuredLocation?: boolean;
   categories?: Category[];
+  // Optional types array (from API) - added so components can safely access `attraction.types`
+  types?: { id?: number | string; name: string }[];
 }
 
 export interface ApiResponse {

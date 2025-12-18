@@ -35,6 +35,7 @@ export default function Hero({ categoryId, businesses }: HeroProps) {
         src={(matchedBusiness.images && matchedBusiness.images[0]) || "https://dummyimage.com/1920x1080"}
         alt={matchedBusiness.name}
         fill
+        sizes="100vw"
         priority
         className="object-cover"
       />
@@ -50,13 +51,7 @@ export default function Hero({ categoryId, businesses }: HeroProps) {
           {matchedBusiness.name}
         </h1>
 
-        {/* Rating */}
-        {matchedBusiness.rating && (
-          <div className="flex items-center gap-2 text-lg font-semibold drop-shadow-md">
-            <Star className="w-6 h-6 text-yellow-400 fill-yellow-400" />
-            <span>{matchedBusiness.rating.toFixed(1)}</span>
-          </div>
-        )}
+        {/* Rating removed by request */}
       </div>
     </div>
   );

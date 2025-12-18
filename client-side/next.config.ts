@@ -1,9 +1,17 @@
 import type { NextConfig } from "next";
 
+
 const nextConfig: NextConfig = {
   images: {
-    domains: ['placehold.co'],
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'placehold.co',
+      },
+      {
+        protocol: 'https',
+        hostname: 'explore.halvooo.com',
+      },
       {
         protocol: 'https',
         hostname: 'dummyimage.com',
@@ -16,9 +24,14 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'supa.halvooo.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'supa.deployer3000.halvooo.com',
+      },
     ],
+    dangerouslyAllowSVG: true,
   },
-
+  turbopack: {},
 };
 
 export default nextConfig;

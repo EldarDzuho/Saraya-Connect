@@ -3,13 +3,15 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Business } from "../../lib/types";
+import { isOpenNow } from "../../lib/time";
 import { MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { Category } from "../../lib/types";
 
 interface Props {
-  businesses: Business[];
+  // Can contain both Business and Attraction objects; keep as any for flexibility
+  businesses: any[];
   categoryId: string; // <— PRIMAŠ SLUG ILI ID
   categories: Category[];
 }
@@ -28,9 +30,9 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
   // -----------------------------------------------------
   // 🔍 2) Filtriraj biznise samo iz te kategorije (slug -> id)
   // -----------------------------------------------------
-  const currentCategory = categories.find((c) => c.slug === categoryId);
+  const currentCategory = categories.find((c: Category) => c.slug === categoryId);
   const categoryBusinesses = businesses.filter((b) =>
-    b.categories?.some((c) => c.id === currentCategory?.id)
+    b.categories?.some((c: any) => c.id === currentCategory?.id)
   );
 
   console.log("➡️ BUSINESSES FROM CATEGORY:", categoryBusinesses);
@@ -39,9 +41,9 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
   // 🔍 3) Jedinstveni tipovi iz biznisa u kategoriji
   // -----------------------------------------------------
   const uniqueTypes = Array.from(
-    new Set(
+      new Set(
       categoryBusinesses.flatMap((b) =>
-        b.types ? b.types.map((t) => t.name) : []
+        b.types ? b.types.map((t: any) => t.name) : []
       )
     )
   );
@@ -53,28 +55,13 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
   // -----------------------------------------------------
   const filteredBusinesses = selectedType
     ? categoryBusinesses.filter((b) =>
-        b.types?.some((t) => t.name === selectedType)
+        b.types?.some((t: any) => t.name === selectedType)
       )
     : categoryBusinesses;
 
   console.log("➡️ FILTERED BUSINESSES BY TYPE:", filteredBusinesses);
 
-  // Otvoreno / zatvoreno helper
-  function isOpenNow(workingHours?: string) {
-    if (!workingHours) return false;
-    const now = new Date();
-    const [start, end] = workingHours.split("-");
-    if (!start || !end) return false;
-
-    const [sh, sm] = start.split(":").map(Number);
-    const [eh, em] = end.split(":").map(Number);
-
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    const startMin = sh * 60 + sm;
-    const endMin = eh * 60 + em;
-
-    return nowMin >= startMin && nowMin <= endMin;
-  }
+  // Using centralized `isOpenNow` from app/lib/time
 
   const visibleCards = filteredBusinesses.slice(visibleIndex, visibleIndex + 100);
 
@@ -87,7 +74,10 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
       {/* HEADER + STREVICE   */}
       {/* ————————————————————— */}
       <div className="md:flex items-center justify-between px-5 mb-4 flex">
-        <h2 className="text-2xl font-bold">🌟 Preporučeno</h2>
+        <div className="flex items-center gap-4">
+          <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-black to-gray-700" />
+          <h2 className="text-2xl text-black font-extrabold bg-gradient-to-r from-black via-gray-800 to-gray-600 bg-clip-text text-transparent leading-tight">Sve lokacije</h2>
+        </div>
 
         <div className="flex space-x-3" style={{ marginLeft: "auto" }}>
           <button
@@ -95,7 +85,7 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
               if (total === 0) return;
               setVisibleIndex((prev) => (prev - 4 + total) % total);
             }}
-            className="bg-purple-600 p-2 rounded-full shadow hover:bg-purple-500 transition"
+            className="bg-black p-2 rounded-full shadow-md hover:bg-gray-900 transition"
             disabled={total === 0}
           >
             <FaChevronLeft className="text-white" />
@@ -106,7 +96,7 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
               if (total === 0) return;
               setVisibleIndex((prev) => (prev + 4) % total);
             }}
-            className="bg-purple-600 p-2 rounded-full shadow hover:bg-purple-500 transition"
+            className="bg-black p-2 rounded-full shadow-md hover:bg-gray-900 transition"
             disabled={total === 0}
           >
             <FaChevronRight className="text-white" />
@@ -166,10 +156,32 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
         "
       >
         {visibleCards.map((b) => {
+          const getHref = (item: any) => {
+            if (!item) return "/";
+
+            // Prefer detecting businesses first (they commonly have these fields)
+            if (
+              item.featuredBusiness !== undefined ||
+              item.workingHours !== undefined ||
+              item.brandName !== undefined ||
+              item.brandId !== undefined
+            ) {
+              return item.slug ? `/${item.slug}` : `/${item.id}`;
+            }
+
+            // Then detect attractions explicitly
+            if (item.place_type === 'attraction' || item.media !== undefined || item.working_hours !== undefined) {
+              return `/attractions/${item.slug || item.id}`;
+            }
+
+            // Final fallback to slug or id
+            return item.slug ? `/${item.slug}` : `/${item.id}`;
+          };
+
           return (
             <div
               key={b.id}
-              onClick={() => router.push(`/${b.slug}`)}
+              onClick={() => router.push(getHref(b))}
               className="cursor-pointer relative border border-gray-200 rounded-2xl snap-center"
             >
               <div className="relative w-full h-[35vh] md:h-[45vh] rounded-2xl overflow-hidden">
@@ -187,7 +199,7 @@ export default function FilteredBusinesses({ businesses, categoryId, categories 
                   <h3 className="text-[2vh] font-semibold">{b.name}</h3>
 
                   <div className="flex flex-wrap gap-1 text-[1.3vh] opacity-90">
-                    {b.types?.map((t) => (
+                    {b.types?.map((t: any) => (
                       <span key={t.id} className="bg-white/20 px-2 py-0.5 rounded-full">
                         {t.name}
                       </span>

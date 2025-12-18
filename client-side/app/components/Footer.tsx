@@ -2,34 +2,45 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Facebook,
   Instagram,
   Linkedin,
   Youtube,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 const Footer = () => {
+  const pathname = usePathname();
+
+  // Hide footer on auth pages
+  if (pathname.startsWith("/auth")) {
+    return null;
+  }
+
   return (
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Logo i opis */}
           <div className="col-span-1">
-            <img
-              src="/assets/logosaraya-1.png"
-              alt="Saraya Logo"
-              className="w-[18vh] mb-4"
+            <Image
+              src="/assets/exploreSarajevo-logo1.png"
+              alt="Explore Sarajevo"
+              width={150}
+              height={50}
+              style={{ width: '18vh', height: 'auto' }}
+              className="mb-4"
             />
             <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-              Saraya Pametno Odabrano je platforma koja povezuje najbolje brendove, poslovnice i
-              iskustva u Sarajevu — na jednom mjestu.
+              Explore Sarajevo connects you with the best businesses, attractions, and experiences in Sarajevo — all in one place.
             </p>
 
             {/* Društvene mreže */}
             <div className="flex items-center gap-4 mt-5">
               <a
-                href="https://www.facebook.com/sarayasolution/"
+                href="https://www.facebook.com/profile.php?id=61583431934006"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition"
@@ -37,28 +48,12 @@ const Footer = () => {
                 <Facebook className="w-5 h-5" />
               </a>
               <a
-                href="https://www.instagram.com/saraya_solutions/"
+                href="https://www.instagram.com/sarayasolutions_/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition"
               >
                 <Instagram className="w-5 h-5" />
-              </a>
-              <a
-                href="https://www.youtube.com/@SarayaSolutions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition"
-              >
-                <Youtube className="w-5 h-5" />
-              </a>
-              <a
-                href="https://ba.linkedin.com/in/saraya-solutions-20917b27a"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition"
-              >
-                <Linkedin className="w-5 h-5" />
               </a>
             </div>
           </div>
@@ -70,23 +65,13 @@ const Footer = () => {
             </h3>
             <ul className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
               <li>
-                <Link href="/explore" className="hover:text-gray-900 dark:hover:text-white">
+                <Link href="/" className="hover:text-gray-900 dark:hover:text-white">
                   Explore Sarajevo
                 </Link>
               </li>
               <li>
-                <Link href="/brands" className="hover:text-gray-900 dark:hover:text-white">
-                  Brendovi
-                </Link>
-              </li>
-              <li>
-                <Link href="/businesses" className="hover:text-gray-900 dark:hover:text-white">
-                  Poslovnice
-                </Link>
-              </li>
-              <li>
-                <Link href="/featured" className="hover:text-gray-900 dark:hover:text-white">
-                  Istaknuto
+                <Link href="https://sarayasolutions.com/" className="hover:text-gray-900 dark:hover:text-white">
+                  Saraya Solutions
                 </Link>
               </li>
             </ul>
@@ -104,13 +89,8 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-gray-900 dark:hover:text-white">
-                  Česta pitanja
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="hover:text-gray-900 dark:hover:text-white">
-                  Podrška
+                <Link href="/o-nama" className="hover:text-gray-900 dark:hover:text-white">
+                  O nama
                 </Link>
               </li>
             </ul>

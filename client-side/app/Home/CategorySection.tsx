@@ -37,18 +37,30 @@ export default function CategorySection({ categories }: Props) {
   };
 
   return (
-    <div
-      className="
-        grid 
-        grid-cols-2
-        gap-1
-        auto-rows-[18vh]
-        md:grid-cols-3
-        md:gap-3
-        md:auto-rows-[30vh]
-        lg:auto-rows-[32vh]
-      "
-    >
+    <div>
+      <div className="mb-6 px-2 md:px-0">
+        <div className="flex items-center gap-4">
+          <div className="w-1.5 h-10 rounded-full bg-gradient-to-b from-black to-gray-700" />
+          <div>
+            <h2 className="text-2xl md:text-3xl font-extrabold bg-gradient-to-r from-black via-gray-800 to-gray-600 bg-clip-text text-transparent leading-tight">
+              Categories
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="
+          grid 
+          grid-cols-2
+          gap-1
+          auto-rows-[18vh]
+          md:grid-cols-3
+          md:gap-3
+          md:auto-rows-[30vh]
+          lg:auto-rows-[32vh]
+        "
+      >
       {filteredCategories.map((cat, index) => {
         const pattern = index % 6;
 
@@ -128,6 +140,7 @@ export default function CategorySection({ categories }: Props) {
           </Link>
         );
       })}
+      </div>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export default async function BussinesPage({ params }: BussinesPageProps) {
   console.log("Server params:", id, businesses);
 
   return (
-    <div className="bg-white mt-13">
+    <div className="bg-white pl-4 pr-4 pt-20 md:pt-24">
       <Hero categoryId={id} businesses={businesses} />
       <section className="max-w-7xl mx-auto px-6 md:px-10 py-1 bg-white overflow-hidden">
         <BusinessDetails id={id} businesses={businesses} />

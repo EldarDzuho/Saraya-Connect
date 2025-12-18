@@ -4,7 +4,7 @@ import { Map, Marker } from "pigeon-maps";
 import { useState, useEffect, useMemo } from "react";
 import { Business, Category } from "../../lib/types";
 import MapBusinessCard from "./BusinessCard";
-import ReactCardFlip from "react-card-flip";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function MapHero({
   businesses,
@@ -106,19 +106,24 @@ export default function MapHero({
         </Map>
       </section>
 
-      {/* 📋 Kliknuti biznis (flip kartica preko cijelog reda) */}
+      {/* 📋 Kliknuti biznis (slide-in kartica preko cijelog reda) */}
       <div className="mt-4 px-4 md:px-8">
-        <ReactCardFlip isFlipped={flipped} flipDirection="horizontal">
-          {/* FRONT: prazno */}
-          <div className="w-full"></div>
-
-          {/* BACK: kartica */}
-          {selectedBusiness && (
-            <section className="max-w-7xl mx-auto px-6 md:px-10 py-14 overflow-hidden">
+        <AnimatePresence>
+          {selectedBusiness ? (
+            <motion.section
+              key={selectedBusiness.id}
+              initial={{ x: "100%", opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: "100%", opacity: 0 }}
+              transition={{ duration: 0.5, ease: "easeInOut" }}
+              className="max-w-7xl mx-auto px-6 md:px-10 py-14 overflow-hidden"
+            >
               <MapBusinessCard business={selectedBusiness} />
-            </section>
+            </motion.section>
+          ) : (
+            <motion.div key="empty" initial={{ opacity: 1 }} animate={{ opacity: 1 }} className="w-full h-0" />
           )}
-        </ReactCardFlip>
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -4,14 +4,11 @@ export default function OurPlace() {
   return (
     <section className="w-full py-10 px-5 md:px-0 bg-gray-50">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-        {/* Video u prvoj i drugoj koloni */}
+        {/* Image u prvoj i drugoj koloni */}
         <div className="md:col-span-2 w-full h-[40vh] md:h-[60vh] relative rounded-lg overflow-hidden">
-          <video
-            src="/assets/video.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
+          <img
+            src="/assets/panoramaSarajevoNoc.jpg"
+            alt="Sarajevo at night"
             className="object-cover w-full h-full"
           />
         </div>

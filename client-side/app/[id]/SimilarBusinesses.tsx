@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { Business } from "../lib/types";
+import { isOpenNow } from "../lib/time";
 
 interface Props {
   id: string;              // slug trenutnog biznisa
@@ -72,21 +73,7 @@ export default function SimilarBusinessesCarousel({ id, businesses }: Props) {
 
   const translatePercent = 100 / itemsPerView;
 
-  // Funkcija za open/closed status
-  const isOpenNow = (workingHours?: string) => {
-    if (!workingHours) return false;
-    const currentTime = new Date();
-    const nowH = currentTime.getHours();
-    const nowM = currentTime.getMinutes();
-    const [start, end] = workingHours.split("-");
-    if (!start || !end) return false;
-    const [startH, startM] = start.split(":").map(Number);
-    const [endH, endM] = end.split(":").map(Number);
-    const startTotal = startH * 60 + startM;
-    const endTotal = endH * 60 + endM;
-    const nowTotal = nowH * 60 + nowM;
-    return nowTotal >= startTotal && nowTotal <= endTotal;
-  };
+  // Using centralized `isOpenNow` from app/lib/time
 
   return (
     <section
@@ -95,19 +82,24 @@ export default function SimilarBusinessesCarousel({ id, businesses }: Props) {
       onMouseLeave={handleMouseLeave}
     >
       {/* Naslov i strelice */}
-      <div className="flex items-center mb-4">
-        <h2 className="text-2xl text-black font-bold">💡 Similar Businesses</h2>
-        <div className="ml-auto flex gap-2">
+      <div className="md:flex items-center justify-between px-5 mb-4 flex">
+        <div className="flex items-center gap-4">
+          <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-black to-gray-700" />
+          <h2 className="text-2xl text-black font-extrabold bg-gradient-to-r from-black via-gray-800 to-gray-600 bg-clip-text text-transparent leading-tight">
+            Slične Lokacije
+          </h2>
+        </div>
+        <div className="flex md:justify-end space-x-3" style={{ marginLeft: 'auto' }}>
           <button
             onClick={prevSlide}
-            className="bg-purple-600 p-2 rounded-full shadow-md hover:bg-purple-500 transition-colors"
+            className="bg-black p-2 rounded-full shadow-md hover:bg-gray-900 transition-colors"
             aria-label="Previous"
           >
             <FaChevronLeft className="text-white" />
           </button>
           <button
             onClick={nextSlide}
-            className="bg-purple-600 p-2 rounded-full shadow-md hover:bg-purple-500 transition-colors"
+            className="bg-black p-2 rounded-full shadow-md hover:bg-gray-900 transition-colors"
             aria-label="Next"
           >
             <FaChevronRight className="text-white" />
