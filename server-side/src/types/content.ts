@@ -5,6 +5,8 @@ export interface Category {
   description?: string;
   image?: string;
   featured_category?: boolean;
+  is_highlight?: boolean;
+  is_premium?: boolean;
   created_at?: string;
   updated_at?: string;
 }
@@ -15,8 +17,19 @@ export interface Type {
   slug: string;
   description?: string;
   image?: string;
+  is_highlight?: boolean;
+  is_premium?: boolean;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface Section {
+  id: number;
+  name: string;
+  slug?: string;
+  is_active?: boolean;
+  is_highlight?: boolean;
+  is_premium?: boolean;
 }
 
 export interface Brand {
@@ -48,9 +61,12 @@ export interface Business {
   featured_business?: boolean;
   brand_id?: number;
   brand_name?: string;
+  email?: string;
+  price_range?: string;
   media?: string[];
   categories?: Category[];
   types?: Type[];
+  sections?: Section[];
   category_ids?: number[];
   type_ids?: number[];
   created_at?: string;
@@ -68,6 +84,7 @@ export interface Attraction {
   media?: string;
   categories?: Category[];
   types?: Type[];
+  sections?: Section[];
   category_ids?: number[];
   type_ids?: number[];
   created_at?: string;

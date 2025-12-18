@@ -17,6 +17,15 @@ import UploadsPage from '@/pages/uploads/UploadsPage';
 import ProtectedRoute from './ProtectedRoute';
 import DashboardLayout from '@/layouts/DashboardLayout';
 
+// Pametno Odabrano pages
+import {
+  PametnoProductsPage,
+  PametnoBrandsPage,
+  PametnoCategoriesPage,
+  PametnoTagsPage,
+  PametnoCollectionsPage,
+} from '@/pages/pametno';
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -44,6 +53,14 @@ export default function AppRoutes() {
                 <Route path="/hero-banner" element={<HeroBannerPage />} />
                 <Route path="/blocks" element={<BlocksPage />} />
                 <Route path="/uploads" element={<UploadsPage />} />
+                
+                {/* Pametno Odabrano routes */}
+                <Route path="/pametno/products" element={<PametnoProductsPage />} />
+                <Route path="/pametno/brands" element={<PametnoBrandsPage />} />
+                <Route path="/pametno/categories" element={<PametnoCategoriesPage />} />
+                <Route path="/pametno/tags" element={<PametnoTagsPage />} />
+                <Route path="/pametno/collections" element={<PametnoCollectionsPage />} />
+                
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </DashboardLayout>

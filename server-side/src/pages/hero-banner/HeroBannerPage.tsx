@@ -168,8 +168,7 @@ export default function HeroBannerPage() {
           <p className="text-sm text-gray-500 mt-1">Add multiple hero banners for rotation (4:3 ratio)</p>
         </div>
         <Button variant="primary" onClick={() => handleOpenModal()}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Hero Banner
+          + Add
         </Button>
       </div>
 

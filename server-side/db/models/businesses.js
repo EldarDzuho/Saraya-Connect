@@ -109,7 +109,8 @@ async function createBusiness(data) {
     name, slug, brand_id, description, address, location,
     rating, working_hours, featured_business, telephone, website, media,
     price_range, email, social_media,
-    category_ids = [], type_ids = [], section_ids = []
+    category_ids = [], type_ids = [], section_ids = [],
+    category_relationships, type_relationships, section_relationships
   } = data;
   
   try {

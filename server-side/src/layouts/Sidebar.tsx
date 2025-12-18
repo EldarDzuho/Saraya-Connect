@@ -26,6 +26,7 @@ import {
   Monitor,
   LayoutGrid,
   Layers
+  , ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 const sites = [
@@ -39,8 +40,11 @@ const navigationBySite = {
     { section: 'DASHBOARD', items: [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     ]},
-    { section: 'CONTENT', items: [
+    { section: 'CRM', items: [
       { name: 'Brands', href: '/brands', icon: Store },
+    ]},
+
+    { section: 'CONTENT', items: [
       { name: 'Businesses', href: '/businesses', icon: Building2 },
       { name: 'Attractions', href: '/attractions', icon: MapPin },
       { name: 'Events', href: '/events', icon: Calendar },
@@ -76,13 +80,12 @@ const navigationBySite = {
     { section: 'DASHBOARD', items: [
       { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     ]},
-    { section: 'FEATURED', items: [
-      { name: 'Smart Devices', href: '/smart-devices', icon: Smartphone },
-      { name: 'Power of Sound', href: '/power-of-sound', icon: Volume2 },
-      { name: 'Home full of experiences', href: '/home-experiences', icon: Home },
-      { name: 'Control at your fingertips', href: '/control-fingertips', icon: Hand },
-      { name: 'Capture every moment', href: '/capture-moment', icon: Camera },
-      { name: 'Visual elegance', href: '/visual-elegance', icon: Monitor },
+    { section: 'CONTENT', items: [
+      { name: 'Products', href: '/pametno/products', icon: Smartphone },
+      { name: 'Brands', href: '/pametno/brands', icon: Store },
+      { name: 'Categories', href: '/pametno/categories', icon: FolderTree },
+      { name: 'Tags', href: '/pametno/tags', icon: Tag },
+      { name: 'Collections', href: '/pametno/collections', icon: Layers },
     ]},
   ],
 };
@@ -93,6 +96,10 @@ export default function Sidebar() {
     return sites.find(site => site.id === savedSite) || sites[0];
   });
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    const saved = localStorage.getItem('sidebarCollapsed');
+    return saved === 'true';
+  });
 
   const handleSiteChange = (site: typeof sites[0]) => {
     // TODO: Remove this redirect once Hotspot pages are complete
@@ -110,18 +117,51 @@ export default function Sidebar() {
 
   const currentNavigation = navigationBySite[currentSite.id as keyof typeof navigationBySite];
 
+  const toggleCollapse = () => {
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    localStorage.setItem('sidebarCollapsed', next ? 'true' : 'false');
+    // notify layout if needed
+    window.dispatchEvent(new Event('sidebar-toggled'));
+  };
+
   return (
-    <div className="flex flex-col w-64 bg-gray-900">
-      <div className="h-16 bg-gray-800 p-3">
-        <button
-          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="w-full flex items-center justify-between px-3 py-2 text-white hover:bg-gray-700 rounded-lg transition-colors"
-        >
-          <span className="font-semibold text-sm">{currentSite.name}</span>
-          <ChevronDown className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
-        </button>
+    <div className={`flex flex-col ${isCollapsed ? 'w-20' : 'w-64'} bg-gray-900`}>
+      <div className="h-16 bg-gray-800 p-3 flex items-center gap-2">
+        <div className={`flex items-center gap-2 flex-1 min-w-0 ${isCollapsed ? 'justify-center' : ''}`}>
+          {!isCollapsed && (
+            <button
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="font-semibold text-sm text-white truncate text-left"
+              aria-haspopup="true"
+              aria-expanded={isDropdownOpen}
+              title={`Sajt: ${currentSite.name}`}
+            >
+              {currentSite.name}
+            </button>
+          )}
+
+          <button
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            className="ml-2 flex items-center justify-center h-9 w-9 rounded-md text-white bg-gradient-to-br from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 shadow-md transition-colors"
+            aria-label="Promijeni sajt"
+            title="Promijeni sajt"
+          >
+            <ChevronDown className={`h-5 w-5 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          <button
+            onClick={toggleCollapse}
+            className="ml-2 flex items-center justify-center h-9 w-9 rounded-md text-white bg-gradient-to-br from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 shadow-md transition-colors"
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={isCollapsed ? 'Expand' : 'Collapse'}
+          >
+            {isCollapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          </button>
+        </div>
+
         {isDropdownOpen && (
-          <div className="absolute z-10 mt-1 w-58 bg-gray-800 rounded-lg shadow-lg border border-gray-700">
+          <div className="absolute z-10 mt-12 left-12 w-58 bg-gray-800 rounded-lg shadow-lg border border-gray-700">
             {sites.map((site) => (
               <button
                 key={site.id}
@@ -136,27 +176,31 @@ export default function Sidebar() {
           </div>
         )}
       </div>
+
       <nav className="flex-1 overflow-y-auto p-4 space-y-6">
         {currentNavigation.map((section) => (
           <div key={section.section}>
-            <h3 className="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              {section.section}
-            </h3>
+            {!isCollapsed && (
+              <h3 className="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                {section.section}
+              </h3>
+            )}
             <div className="space-y-1">
               {section.items.map((item) => (
                 <NavLink
                   key={item.name}
                   to={item.href}
                   className={({ isActive }) =>
-                    `flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                    `flex items-center ${isCollapsed ? 'justify-center' : ''} px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                       isActive
                         ? 'bg-gray-800 text-white'
                         : 'text-gray-300 hover:bg-gray-800 hover:text-white'
                     }`
                   }
+                  title={item.name}
                 >
-                  <item.icon className="mr-3 h-4 w-4" />
-                  {item.name}
+                  <item.icon className={`${isCollapsed ? '' : 'mr-3'} h-4 w-4`} />
+                  {!isCollapsed && item.name}
                 </NavLink>
               ))}
             </div>

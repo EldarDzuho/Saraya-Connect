@@ -218,7 +218,6 @@ export default function SectionsPage() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Sections</h1>
-          <p className="text-gray-600 mt-1">Manage geographic and thematic groupings of places</p>
         </div>
         <Button
           onClick={() => {
@@ -227,8 +226,7 @@ export default function SectionsPage() {
             setShowModal(true);
           }}
         >
-          <Plus className="w-5 h-5 mr-2" />
-          Add Section
+          + Add
         </Button>
       </div>
 

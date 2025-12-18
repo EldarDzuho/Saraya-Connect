@@ -127,8 +127,7 @@ export default function ChipsPage() {
           <p className="text-sm text-gray-500 mt-1">Add quick action buttons with icons</p>
         </div>
         <Button variant="primary" onClick={() => handleOpenModal()}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Chip
+          + Add
         </Button>
       </div>
 

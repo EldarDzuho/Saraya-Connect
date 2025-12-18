@@ -183,8 +183,7 @@ export default function EventsPage() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Events</h1>
         <Button variant="primary" onClick={() => handleOpenModal()}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Event
+          + Add
         </Button>
       </div>
 

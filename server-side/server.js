@@ -19,13 +19,26 @@ const usersModel = require('./db/models/users');
 const hotspotModel = require('./db/hotspot');
 const supabase = require('./db/supabase');
 
+// Pametno Odabrano models
+const pametnoProductsModel = require('./db/models/pametno-products');
+const pametnoBrandsModel = require('./db/models/pametno-brands');
+const pametnoCategoriesModel = require('./db/models/pametno-categories');
+const pametnoTagsModel = require('./db/models/pametno-tags');
+const pametnoCollectionsModel = require('./db/models/pametno-collections');
+
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3003;
 
 app.use(cors({
   origin: true,
   credentials: true
 }));
+
+// If this app runs behind a reverse proxy (nginx, Caddy, cloud LB) that
+// terminates TLS or sets X-Forwarded-* headers, enable `trust proxy` so
+// Express knows the original request scheme and IP. This affects `req.secure`
+// and cookie `secure` behavior when setting auth cookies behind HTTPS.
+app.set('trust proxy', true);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -229,8 +242,9 @@ app.get('/api/public/categories', async (req, res) => {
     const allCategories = await categoriesModel.getAllCategories();
     const types = await typesModel.getAllTypes();
     
-    // Filter for only featured categories
-    const categories = allCategories.filter(cat => cat.featured_category === true);
+    // Check if we want all categories or just featured
+    const showAll = req.query.all === 'true';
+    const categories = showAll ? allCategories : allCategories.filter(cat => cat.featured_category === true);
     
     // Group types by category
     const categoriesWithTypes = categories.map(cat => ({
@@ -273,18 +287,20 @@ app.get('/api/public/attractions', async (req, res) => {
         }
       }
       
-      return {
-        id: a.id,
-        name: a.name,
-        slug: a.slug,
-        description: a.description,
-        address: a.address,
-        location: a.location,
-        images: images,
-        featuredLocation: a.featured_location,
-        categoryId: a.categories?.[0]?.name || a.categories?.[0]?.id,
-        categories: a.categories || []
-      };
+        return {
+          id: a.id,
+          name: a.name,
+          slug: a.slug,
+          description: a.description,
+          address: a.address,
+          location: a.location,
+          images: images,
+          featuredLocation: a.featured_location,
+          categoryId: a.categories?.[0]?.name || a.categories?.[0]?.id,
+          categories: a.categories || [],
+          sections: a.sections || [],
+          working_hours: a.working_hours || a.workingHours || ''
+        };
     });
     
     res.json(publicAttractions);
@@ -919,6 +935,20 @@ app.post('/api/attractions', async (req, res) => {
   }
 });
 
+app.put('/api/attractions/reorder', async (req, res) => {
+  try {
+    const { orderedIds } = req.body;
+    if (!Array.isArray(orderedIds)) {
+      return res.status(400).json({ error: 'orderedIds must be an array' });
+    }
+    await attractionsModel.reorderAttractions(orderedIds);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to reorder attractions' });
+  }
+});
+
 app.put('/api/attractions/:id', async (req, res) => {
   try {
     const attraction = await attractionsModel.updateAttraction(req.params.id, req.body);
@@ -1186,6 +1216,444 @@ app.put('/api/hotspot/utilities', (req, res) => {
 });
 
 // ============================================
+// PAMETNO ODABRANO - PUBLIC API
+// ============================================
+
+// Get all products (public)
+app.get('/api/pametno/public/products', async (req, res) => {
+  try {
+    const filters = {
+      is_published: true,
+      featured: req.query.featured === 'true' ? true : undefined,
+      category_id: req.query.category_id,
+      brand_id: req.query.brand_id
+    };
+    const products = await pametnoProductsModel.getAllProducts(filters);
+    res.json(products);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch products' });
+  }
+});
+
+// Get single product by slug (public)
+app.get('/api/pametno/public/products/:slug', async (req, res) => {
+  try {
+    const product = await pametnoProductsModel.getProductBySlug(req.params.slug);
+    if (!product || !product.is_published) {
+      return res.status(404).json({ error: 'product not found' });
+    }
+    res.json(product);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch product' });
+  }
+});
+
+// Get featured products (public)
+app.get('/api/pametno/public/featured', async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 10;
+    const products = await pametnoProductsModel.getFeaturedProducts(limit);
+    res.json(products);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch featured products' });
+  }
+});
+
+// Get all categories (public)
+app.get('/api/pametno/public/categories', async (req, res) => {
+  try {
+    const categories = await pametnoCategoriesModel.getAllCategories({ is_active: true });
+    res.json(categories);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch categories' });
+  }
+});
+
+// Get category with products (public)
+app.get('/api/pametno/public/categories/:slug', async (req, res) => {
+  try {
+    const category = await pametnoCategoriesModel.getCategoryWithProducts(req.params.slug);
+    if (!category) return res.status(404).json({ error: 'category not found' });
+    res.json(category);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch category' });
+  }
+});
+
+// Get all brands (public)
+app.get('/api/pametno/public/brands', async (req, res) => {
+  try {
+    const brands = await pametnoBrandsModel.getAllBrands();
+    res.json(brands);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch brands' });
+  }
+});
+
+// Get brand with products (public)
+app.get('/api/pametno/public/brands/:slug', async (req, res) => {
+  try {
+    const brand = await pametnoBrandsModel.getBrandWithProducts(req.params.slug);
+    if (!brand) return res.status(404).json({ error: 'brand not found' });
+    res.json(brand);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch brand' });
+  }
+});
+
+// Get all collections (public)
+app.get('/api/pametno/public/collections', async (req, res) => {
+  try {
+    const collections = await pametnoCollectionsModel.getAllCollections({ is_active: true });
+    res.json(collections);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch collections' });
+  }
+});
+
+// Get collection with products (public)
+app.get('/api/pametno/public/collections/:slug', async (req, res) => {
+  try {
+    const collection = await pametnoCollectionsModel.getCollectionWithProducts(req.params.slug);
+    if (!collection) return res.status(404).json({ error: 'collection not found' });
+    res.json(collection);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch collection' });
+  }
+});
+
+// ============================================
+// PAMETNO ODABRANO - CMS API (Protected)
+// ============================================
+
+// --- Products ---
+app.get('/api/pametno/products', async (req, res) => {
+  try {
+    const filters = {
+      search: req.query.search,
+      featured: req.query.featured === 'true' ? true : req.query.featured === 'false' ? false : undefined,
+      brand_id: req.query.brand_id,
+      category_id: req.query.category_id
+    };
+    const products = await pametnoProductsModel.getAllProducts(filters);
+    res.json(products);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch products' });
+  }
+});
+
+app.get('/api/pametno/products/:id', async (req, res) => {
+  try {
+    const product = await pametnoProductsModel.getProductById(req.params.id);
+    if (!product) return res.status(404).json({ error: 'product not found' });
+    res.json(product);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch product' });
+  }
+});
+
+app.post('/api/pametno/products', async (req, res) => {
+  try {
+    const product = await pametnoProductsModel.createProduct(req.body);
+    res.status(201).json(product);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to create product' });
+  }
+});
+
+app.put('/api/pametno/products/:id', async (req, res) => {
+  try {
+    const product = await pametnoProductsModel.updateProduct(req.params.id, req.body);
+    if (!product) return res.status(404).json({ error: 'product not found' });
+    res.json(product);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to update product' });
+  }
+});
+
+app.delete('/api/pametno/products/:id', async (req, res) => {
+  try {
+    await pametnoProductsModel.deleteProduct(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to delete product' });
+  }
+});
+
+// --- Brands ---
+app.get('/api/pametno/brands', async (req, res) => {
+  try {
+    const filters = { search: req.query.search };
+    const brands = await pametnoBrandsModel.getAllBrands(filters);
+    res.json(brands);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch brands' });
+  }
+});
+
+app.get('/api/pametno/brands/:id', async (req, res) => {
+  try {
+    const brand = await pametnoBrandsModel.getBrandById(req.params.id);
+    if (!brand) return res.status(404).json({ error: 'brand not found' });
+    res.json(brand);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch brand' });
+  }
+});
+
+app.post('/api/pametno/brands', async (req, res) => {
+  try {
+    const brand = await pametnoBrandsModel.createBrand(req.body);
+    res.status(201).json(brand);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to create brand' });
+  }
+});
+
+app.put('/api/pametno/brands/:id', async (req, res) => {
+  try {
+    const brand = await pametnoBrandsModel.updateBrand(req.params.id, req.body);
+    if (!brand) return res.status(404).json({ error: 'brand not found' });
+    res.json(brand);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to update brand' });
+  }
+});
+
+app.delete('/api/pametno/brands/:id', async (req, res) => {
+  try {
+    await pametnoBrandsModel.deleteBrand(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to delete brand' });
+  }
+});
+
+// --- Categories ---
+app.get('/api/pametno/categories', async (req, res) => {
+  try {
+    const filters = { search: req.query.search };
+    const categories = await pametnoCategoriesModel.getAllCategories(filters);
+    res.json(categories);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch categories' });
+  }
+});
+
+app.get('/api/pametno/categories/:id', async (req, res) => {
+  try {
+    const category = await pametnoCategoriesModel.getCategoryById(req.params.id);
+    if (!category) return res.status(404).json({ error: 'category not found' });
+    res.json(category);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch category' });
+  }
+});
+
+app.post('/api/pametno/categories', async (req, res) => {
+  try {
+    const category = await pametnoCategoriesModel.createCategory(req.body);
+    res.status(201).json(category);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to create category' });
+  }
+});
+
+app.put('/api/pametno/categories/:id', async (req, res) => {
+  try {
+    const category = await pametnoCategoriesModel.updateCategory(req.params.id, req.body);
+    if (!category) return res.status(404).json({ error: 'category not found' });
+    res.json(category);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to update category' });
+  }
+});
+
+app.delete('/api/pametno/categories/:id', async (req, res) => {
+  try {
+    await pametnoCategoriesModel.deleteCategory(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to delete category' });
+  }
+});
+
+// --- Tags ---
+app.get('/api/pametno/tags', async (req, res) => {
+  try {
+    const tags = await pametnoTagsModel.getAllTags();
+    res.json(tags);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch tags' });
+  }
+});
+
+app.post('/api/pametno/tags', async (req, res) => {
+  try {
+    const tag = await pametnoTagsModel.createTag(req.body);
+    res.status(201).json(tag);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to create tag' });
+  }
+});
+
+app.put('/api/pametno/tags/:id', async (req, res) => {
+  try {
+    const tag = await pametnoTagsModel.updateTag(req.params.id, req.body);
+    if (!tag) return res.status(404).json({ error: 'tag not found' });
+    res.json(tag);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to update tag' });
+  }
+});
+
+app.delete('/api/pametno/tags/:id', async (req, res) => {
+  try {
+    await pametnoTagsModel.deleteTag(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to delete tag' });
+  }
+});
+
+// --- Collections ---
+app.get('/api/pametno/collections', async (req, res) => {
+  try {
+    const collections = await pametnoCollectionsModel.getAllCollections();
+    res.json(collections);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch collections' });
+  }
+});
+
+app.get('/api/pametno/collections/:id', async (req, res) => {
+  try {
+    const collection = await pametnoCollectionsModel.getCollectionById(req.params.id);
+    if (!collection) return res.status(404).json({ error: 'collection not found' });
+    res.json(collection);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to fetch collection' });
+  }
+});
+
+app.post('/api/pametno/collections', async (req, res) => {
+  try {
+    const collection = await pametnoCollectionsModel.createCollection(req.body);
+    res.status(201).json(collection);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to create collection' });
+  }
+});
+
+app.put('/api/pametno/collections/:id', async (req, res) => {
+  try {
+    const collection = await pametnoCollectionsModel.updateCollection(req.params.id, req.body);
+    if (!collection) return res.status(404).json({ error: 'collection not found' });
+    res.json(collection);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to update collection' });
+  }
+});
+
+app.delete('/api/pametno/collections/:id', async (req, res) => {
+  try {
+    await pametnoCollectionsModel.deleteCollection(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to delete collection' });
+  }
+});
+
+// Update collection products
+app.put('/api/pametno/collections/:id/products', async (req, res) => {
+  try {
+    const { product_ids } = req.body;
+    await pametnoCollectionsModel.updateCollectionProducts(req.params.id, product_ids);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'failed to update collection products' });
+  }
+});
+
+// Pametno Upload endpoint -> Supabase Storage (pametno_upload folder)
+app.post('/api/pametno/upload', memoryUpload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'no file uploaded' });
+
+    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const safeName = req.file.originalname.replace(/[^a-zA-Z0-9.-_]/g, '_');
+    const storagePath = `pametno_upload/${unique}-${safeName}`;
+
+    let { error: uploadError } = await supabase.storage
+      .from(STORAGE_BUCKET)
+      .upload(storagePath, req.file.buffer, {
+        contentType: req.file.mimetype,
+        upsert: false
+      });
+    
+    if (uploadError) {
+      if (/not\s*found|does\s*not\s*exist/i.test(uploadError.message || '') || uploadError.statusCode === 404) {
+        const ok = await ensureBucketExists();
+        if (!ok) {
+          return res.status(500).json({ error: 'Bucket not found and could not be created' });
+        }
+        const retry = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .upload(storagePath, req.file.buffer, {
+            contentType: req.file.mimetype,
+            upsert: false
+          });
+        uploadError = retry.error || null;
+      }
+      if (uploadError) {
+        console.error('Pametno upload error:', uploadError.message || uploadError);
+        return res.status(500).json({ error: uploadError.message || 'upload failed' });
+      }
+    }
+
+    const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+    return res.json({ filename: safeName, path: storagePath, url: data.publicUrl });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'upload failed' });
+  }
+});
+
+// ============================================
 // FILE MANAGEMENT
 // ============================================
 
@@ -1285,7 +1753,7 @@ app.post('/api/upload', memoryUpload.single('file'), async (req, res) => {
   }
 });
 
-app.listen(PORT, async () => {
+app.listen(PORT, '0.0.0.0', async () => {
   console.log(`🚀 Server listening on port ${PORT}`);
   console.log(`📍 Open http://localhost:${PORT} to access the CMS`);
 

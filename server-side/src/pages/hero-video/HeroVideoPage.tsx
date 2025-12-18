@@ -157,10 +157,9 @@ export default function HeroVideoPage() {
           <h1 className="text-3xl font-bold text-gray-900">Hero Videos</h1>
           <p className="text-sm text-gray-500 mt-1">Add multiple hero videos for rotation</p>
         </div>
-        <Button variant="primary" onClick={() => handleOpenModal()}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Hero Video
-        </Button>
+         <Button variant="primary" onClick={() => handleOpenModal()}>
+           + Add
+          </Button>
       </div>
 
       <div className="bg-white rounded-lg shadow">

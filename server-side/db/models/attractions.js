@@ -4,7 +4,7 @@ const { supabase } = require('../index');
 async function getAllAttractions(filters = {}) {
   let query = supabase
     .from('attractions')
-    .select('*, attraction_categories(category:categories(id, name)), attraction_types(type:types(id, name))');
+    .select(`*, attraction_categories(category:categories(id, name), is_highlight, is_premium), attraction_types(type:types(id, name)), section_attractions(section:sections(id, name, slug), is_highlight, is_premium)`);
   
   if (filters.featured !== undefined) {
     query = query.eq('featured_location', filters.featured);
@@ -14,21 +14,33 @@ async function getAllAttractions(filters = {}) {
     query = query.or(`name.ilike.%${filters.search}%,slug.ilike.%${filters.search}%`);
   }
   
-  query = query.order('name', { ascending: true });
+  // Order by display_order when available so admin reordering persists,
+  // then fallback to name for stable secondary ordering.
+  query = query.order('display_order', { ascending: true }).order('name', { ascending: true });
   
   const { data, error } = await query;
   
   if (error) throw error;
   
-  // Transform nested data to match original format
-  return data.map(attraction => ({
+  // Transform nested data to match expected format
+  return (data || []).map(attraction => ({
     ...attraction,
-    categories: attraction.attraction_categories.map(ac => ac.category).filter(Boolean),
-    category_ids: attraction.attraction_categories.map(ac => ac.category?.id).filter(Boolean),
+    categories: (attraction.attraction_categories || []).map(ac => ({
+      ...ac.category,
+      is_highlight: ac.is_highlight || false,
+      is_premium: ac.is_premium || false
+    })).filter(Boolean),
+    category_ids: (attraction.attraction_categories || []).map(ac => ac.category?.id).filter(Boolean) || [],
     attraction_categories: undefined,
-    types: attraction.attraction_types.map(at => at.type).filter(Boolean),
-    type_ids: attraction.attraction_types.map(at => at.type?.id).filter(Boolean),
-    attraction_types: undefined
+    types: (attraction.attraction_types || []).map(at => at.type).filter(Boolean),
+    type_ids: (attraction.attraction_types || []).map(at => at.type?.id).filter(Boolean),
+    attraction_types: undefined,
+    sections: attraction.section_attractions?.map(sa => ({
+      ...sa.section,
+      is_highlight: sa.is_highlight || false,
+      is_premium: sa.is_premium || false
+    })).filter(s => s && s.id) || [],
+    section_ids: attraction.section_attractions?.map(sa => sa.section?.id).filter(Boolean) || []
   }));
 }
 
@@ -36,7 +48,7 @@ async function getAllAttractions(filters = {}) {
 async function getAttractionById(id) {
   const { data, error } = await supabase
     .from('attractions')
-    .select('*, attraction_categories(category:categories(id, name)), attraction_types(type:types(id, name))')
+    .select(`*, attraction_categories(category:categories(id, name), is_highlight, is_premium), attraction_types(type:types(id, name)), section_attractions(section:sections(id, name, slug), is_highlight, is_premium)`)
     .eq('id', id)
     .single();
   
@@ -45,12 +57,22 @@ async function getAttractionById(id) {
   // Transform nested data
   return {
     ...data,
-    categories: data.attraction_categories.map(ac => ac.category).filter(Boolean),
-    category_ids: data.attraction_categories.map(ac => ac.category?.id).filter(Boolean),
+    categories: (data.attraction_categories || []).map(ac => ({
+      ...ac.category,
+      is_highlight: ac.is_highlight || false,
+      is_premium: ac.is_premium || false
+    })).filter(Boolean),
+    category_ids: (data.attraction_categories || []).map(ac => ac.category?.id).filter(Boolean) || [],
     attraction_categories: undefined,
-    types: data.attraction_types.map(at => at.type).filter(Boolean),
-    type_ids: data.attraction_types.map(at => at.type?.id).filter(Boolean),
-    attraction_types: undefined
+    types: (data.attraction_types || []).map(at => at.type).filter(Boolean),
+    type_ids: (data.attraction_types || []).map(at => at.type?.id).filter(Boolean),
+    attraction_types: undefined,
+    sections: data.section_attractions?.map(sa => ({
+      ...sa.section,
+      is_highlight: sa.is_highlight || false,
+      is_premium: sa.is_premium || false
+    })).filter(s => s && s.id) || [],
+    section_ids: data.section_attractions?.map(sa => sa.section?.id).filter(Boolean) || []
   };
 }
 
@@ -59,7 +81,8 @@ async function createAttraction(data) {
   const {
     name, slug, description, address, location,
     featured_location, media,
-    category_ids = [], type_ids = []
+    category_ids = [], type_ids = [], section_ids = [],
+    category_relationships, type_relationships, section_relationships
   } = data;
   
   try {
@@ -80,32 +103,53 @@ async function createAttraction(data) {
     
     if (attractionError) throw attractionError;
     
-    // Insert categories
-    if (category_ids.length > 0) {
-      const categoryLinks = category_ids.map(categoryId => ({
+    // Insert categories (support both old array format and new relationship format)
+    const catRels = category_relationships || (category_ids || []).map(id => ({ id, is_highlight: false, is_premium: false }));
+    if (catRels.length > 0) {
+      const categoryLinks = catRels.map(rel => ({
         attraction_id: attraction.id,
-        category_id: categoryId
+        category_id: rel.id,
+        is_highlight: rel.is_highlight || false,
+        is_premium: rel.is_premium || false
       }));
-      
+
       const { error: catError } = await supabase
         .from('attraction_categories')
         .insert(categoryLinks);
-      
+
       if (catError) throw catError;
     }
     
     // Insert types
-    if (type_ids.length > 0) {
-      const typeLinks = type_ids.map(typeId => ({
+    const typeRels = type_relationships || (type_ids || []).map(id => ({ id, is_highlight: false, is_premium: false }));
+    if (typeRels.length > 0) {
+      const typeLinks = typeRels.map(rel => ({
         attraction_id: attraction.id,
-        type_id: typeId
+        type_id: rel.id
       }));
-      
+
       const { error: typeError } = await supabase
         .from('attraction_types')
         .insert(typeLinks);
-      
+
       if (typeError) throw typeError;
+    }
+
+    // Insert sections (support relationship payload)
+    const secRels = section_relationships || (section_ids || []).map(id => ({ id, is_highlight: false, is_premium: false }));
+    if (secRels.length > 0) {
+      const sectionLinks = secRels.map(rel => ({
+        attraction_id: attraction.id,
+        section_id: rel.id,
+        is_highlight: rel.is_highlight || false,
+        is_premium: rel.is_premium || false
+      }));
+
+      const { error: secError } = await supabase
+        .from('section_attractions')
+        .insert(sectionLinks);
+
+      if (secError) throw secError;
     }
     
     return await getAttractionById(attraction.id);
@@ -119,7 +163,8 @@ async function updateAttraction(id, data) {
   const {
     name, slug, description, address, location,
     featured_location, media,
-    category_ids, type_ids
+    category_ids, type_ids, section_ids,
+    category_relationships, type_relationships, section_relationships
   } = data;
   
   try {
@@ -141,39 +186,64 @@ async function updateAttraction(id, data) {
     
     if (updateError) throw updateError;
     
-    // Update categories if provided
-    if (category_ids !== undefined) {
+    // Update categories if provided (support both old and new format)
+    const catRels = category_relationships || (category_ids !== undefined ? (category_ids || []).map(id => ({ id, is_highlight: false, is_premium: false })) : undefined);
+    if (catRels !== undefined) {
       await supabase.from('attraction_categories').delete().eq('attraction_id', id);
-      
-      if (category_ids.length > 0) {
-        const categoryLinks = category_ids.map(categoryId => ({
+
+      if (catRels.length > 0) {
+        const categoryLinks = catRels.map(rel => ({
           attraction_id: id,
-          category_id: categoryId
+          category_id: rel.id,
+          is_highlight: rel.is_highlight || false,
+          is_premium: rel.is_premium || false
         }));
-        
+
         const { error: catError } = await supabase
           .from('attraction_categories')
           .insert(categoryLinks);
-        
+
         if (catError) throw catError;
       }
     }
     
-    // Update types if provided
-    if (type_ids !== undefined) {
+    // Update types if provided (support relationship payload)
+    const typeRels = type_relationships || (type_ids !== undefined ? (type_ids || []).map(id => ({ id, is_highlight: false, is_premium: false })) : undefined);
+    if (typeRels !== undefined) {
       await supabase.from('attraction_types').delete().eq('attraction_id', id);
-      
-      if (type_ids.length > 0) {
-        const typeLinks = type_ids.map(typeId => ({
+
+      if (typeRels.length > 0) {
+        const typeLinks = typeRels.map(rel => ({
           attraction_id: id,
-          type_id: typeId
+          type_id: rel.id
         }));
-        
+
         const { error: typeError } = await supabase
           .from('attraction_types')
           .insert(typeLinks);
-        
+
         if (typeError) throw typeError;
+      }
+    }
+
+    // Update sections if provided (support relationship payload)
+    const secRels = section_relationships || (section_ids !== undefined ? (section_ids || []).map(id => ({ id, is_highlight: false, is_premium: false })) : undefined);
+    if (secRels !== undefined) {
+      await supabase.from('section_attractions').delete().eq('attraction_id', id);
+
+      if (secRels.length > 0) {
+        const sectionLinks = secRels.map(rel => ({
+          attraction_id: id,
+          section_id: rel.id,
+          is_highlight: rel.is_highlight || false,
+          is_premium: rel.is_premium || false
+        }));
+
+        const { error: secError } = await supabase
+          .from('section_attractions')
+          .insert(sectionLinks);
+
+        if (secError) throw secError;
       }
     }
     
@@ -201,6 +271,28 @@ async function deleteAttraction(id) {
   }
 }
 
+// Reorder attractions
+async function reorderAttractions(orderedIds) {
+  try {
+    for (let i = 0; i < orderedIds.length; i++) {
+      const { error } = await supabase
+        .from('attractions')
+        .update({ display_order: i })
+        .eq('id', orderedIds[i]);
+
+      if (error) {
+        console.error('Error updating attraction order:', error);
+        throw error;
+      }
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Reorder attractions error:', error);
+    throw error;
+  }
+}
+
 // Helper: generate slug from name
 function generateSlug(name) {
   return name
@@ -216,4 +308,6 @@ module.exports = {
   createAttraction,
   updateAttraction,
   deleteAttraction
+  , reorderAttractions
 };
+

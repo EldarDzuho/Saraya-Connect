@@ -116,6 +116,8 @@ export default function CategoriesPage() {
     loadCategories();
   }, []);
 
+  
+
   const loadCategories = async () => {
     try {
       setLoading(true);
@@ -168,7 +170,7 @@ export default function CategoriesPage() {
         const imageFormData = new FormData();
         imageFormData.append('file', formData.image);
         
-        const response = await fetch('http://localhost:3000/api/upload', {
+        const response = await fetch('/api/upload', {
           method: 'POST',
           credentials: 'include',
           body: imageFormData,
@@ -234,7 +236,7 @@ export default function CategoriesPage() {
     try {
       // Send the new order to the API
       const orderedIds = newCategories.map((cat) => cat.id);
-      await fetch('http://localhost:3000/api/categories/reorder', {
+      await fetch('/api/categories/reorder', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -257,8 +259,7 @@ export default function CategoriesPage() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Categories</h1>
         <Button variant="primary" onClick={() => handleOpenModal()}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Category
+          + Add
         </Button>
       </div>
 

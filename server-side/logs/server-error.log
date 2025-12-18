@@ -1,0 +1,170 @@
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+Error: bind EADDRINUSE 0.0.0.0:3003
+    at listenOnPrimaryHandle (node:net:2021:18)
+    at rr (node:internal/cluster/child:163:12)
+    at Worker.<anonymous> (node:internal/cluster/child:113:7)
+    at process.onInternalMessage (node:internal/cluster/utils:49:5)
+    at process.emit (node:events:520:35)
+    at emit (node:internal/child_process:949:14)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+2025-12-16T12:43:48: {
+  code: 'PGRST204',
+  details: null,
+  hint: null,
+  message: "Could not find the 'parent_id' column of 'pametno_categories' in the schema cache"
+}
+2025-12-16T12:44:08: {
+  code: 'PGRST204',
+  details: null,
+  hint: null,
+  message: "Could not find the 'logo_url' column of 'pametno_brands' in the schema cache"
+}
+2025-12-16T12:53:06: {
+  code: 'PGRST204',
+  details: null,
+  hint: null,
+  message: "Could not find the 'logo_url' column of 'pametno_brands' in the schema cache"
+}
+2025-12-17T16:04:33: {
+  code: '23505',
+  details: 'Key (slug)=(picnic-area) already exists.',
+  hint: null,
+  message: 'duplicate key value violates unique constraint "types_slug_key"'
+}
+2025-12-17T16:04:36: {
+  code: '23505',
+  details: 'Key (slug)=(picnic-area) already exists.',
+  hint: null,
+  message: 'duplicate key value violates unique constraint "types_slug_key"'
+}
+2025-12-17T16:06:42: {
+  code: '23505',
+  details: 'Key (slug)=(guided-tour) already exists.',
+  hint: null,
+  message: 'duplicate key value violates unique constraint "types_slug_key"'
+}
+2025-12-17T16:07:03: {
+  code: '23505',
+  details: 'Key (slug)=(day-trip) already exists.',
+  hint: null,
+  message: 'duplicate key value violates unique constraint "types_slug_key"'
+}

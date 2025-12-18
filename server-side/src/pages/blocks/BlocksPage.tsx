@@ -187,8 +187,7 @@ export default function BlocksPage() {
           <p className="text-sm text-gray-500 mt-1">Add multiple block sets for rotation - each set can contain multiple blocks</p>
         </div>
         <Button variant="primary" onClick={handleCreateBlockSet}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Block Set
+          + Add
         </Button>
       </div>
 
@@ -228,8 +227,7 @@ export default function BlocksPage() {
                     size="sm"
                     onClick={() => handleOpenBlockModal(blockSet.id)}
                   >
-                    <Plus className="h-4 w-4 mr-1" />
-                    Add Block
+                    + Add
                   </Button>
                   <button
                     onClick={() => handleDeleteSet(blockSet.id)}

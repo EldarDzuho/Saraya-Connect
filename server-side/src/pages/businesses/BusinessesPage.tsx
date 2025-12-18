@@ -34,12 +34,14 @@ function SortableRow({
   business, 
   getBrandName,
   onEdit, 
-  onDelete 
+  onDelete,
+  onView,
 }: { 
   business: Business; 
   getBrandName: (id: any) => string;
   onEdit: () => void; 
   onDelete: () => void;
+  onView: () => void;
 }) {
   const {
     attributes,
@@ -57,7 +59,7 @@ function SortableRow({
   };
 
   return (
-    <tr ref={setNodeRef} style={style} className="hover:bg-gray-50">
+    <tr ref={setNodeRef} style={style} className="hover:bg-gray-50 cursor-pointer" onClick={() => onView()}>
       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
         <div {...attributes} {...listeners} className="cursor-move">
           <GripVertical className="h-5 w-5" />
@@ -100,17 +102,40 @@ function SortableRow({
       </td>
       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
         <button
-          onClick={onEdit}
+          onClick={(e) => { e.stopPropagation(); onEdit(); }}
           className="text-blue-600 hover:text-blue-900 mr-4"
         >
           <Pencil className="h-4 w-4 inline" />
         </button>
         <button
-          onClick={onDelete}
+          onClick={(e) => { e.stopPropagation(); onDelete(); }}
           className="text-red-600 hover:text-red-900"
         >
           <Trash2 className="h-4 w-4 inline" />
         </button>
+      </td>
+    </tr>
+  );
+}
+
+// Plain non-draggable row used on mobile
+function PlainRow({ business, getBrandName, onEdit, onDelete, onView }: { business: Business; getBrandName: (id: any) => string; onEdit: () => void; onDelete: () => void; onView: () => void }) {
+  return (
+    <tr className="hover:bg-gray-50 cursor-pointer" onClick={() => onView()}>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+        <div className="text-gray-300">
+          <GripVertical className="h-5 w-5" />
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{business.name}</td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{getBrandName(business.brand_id)}</td>
+      <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{business.address || '-'}</td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{business.rating ? (<span className="flex items-center"><Star className="h-4 w-4 text-yellow-400 mr-1 fill-current" />{business.rating}</span>) : ('-')}</td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{business.featured_business ? (<span className="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">Featured</span>) : ('-')}</td>
+      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{business.media ? (<ImageIcon className="h-5 w-5 text-green-500" />) : ('-')}</td>
+      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+        <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="text-blue-600 hover:text-blue-900 mr-4"><Pencil className="h-4 w-4 inline" /></button>
+        <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="text-red-600 hover:text-red-900"><Trash2 className="h-4 w-4 inline" /></button>
       </td>
     </tr>
   );
@@ -145,6 +170,9 @@ export default function BusinessesPage() {
     email: '',
   });
   const [saving, setSaving] = useState(false);
+  
+  const [viewBusiness, setViewBusiness] = useState<Business | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -155,6 +183,13 @@ export default function BusinessesPage() {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  useEffect(() => {
+    const check = () => setIsMobile(typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
   }, []);
 
   const loadData = async () => {
@@ -337,7 +372,7 @@ export default function BusinessesPage() {
     try {
       // Send the new order to the API
       const orderedIds = newBusinesses.map((b) => b.id);
-      await fetch('http://localhost:3000/api/businesses/reorder', {
+      await fetch('/api/businesses/reorder', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -355,9 +390,39 @@ export default function BusinessesPage() {
     }
   };
 
+  
+
   const getBrandName = (brandId?: number) => {
     const brand = brands.find((b) => b.id === brandId);
     return brand ? brand.name : '-';
+  };
+
+  const parseMedia = (media: any) => {
+    if (!media) return [];
+    try {
+      if (typeof media === 'string') {
+        const trimmed = media.trim();
+        if ((trimmed.startsWith('[') && trimmed.endsWith(']')) || trimmed.startsWith('{')) {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return parsed;
+          if (typeof parsed === 'string') return [parsed];
+          return [];
+        }
+        return [media];
+      }
+      if (Array.isArray(media)) return media;
+      return [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  // Simple formatter for admin view: split on semicolons/newlines and normalize spacing
+  const formatWorkingHoursDisplay = (wh?: string) => {
+    if (!wh) return '-';
+    const parts = wh.split(/[;\n]+/).map(p => p.trim()).filter(Boolean);
+    const cleaned = parts.map(p => p.replace(/\s*:\s*/, ': '));
+    return cleaned.join('\n');
   };
 
   const handleCategoryToggle = (categoryId: number) => {
@@ -443,8 +508,7 @@ export default function BusinessesPage() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Businesses</h1>
         <Button variant="primary" onClick={() => handleOpenModal()}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Business
+          + Add
         </Button>
       </div>
 
@@ -458,62 +522,59 @@ export default function BusinessesPage() {
             <p>No businesses found. Click "Add Business" to create your first business.</p>
           </div>
         ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      {/* Drag handle column */}
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Name
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Brand
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Address
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Rating
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Featured
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Media
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  <SortableContext
-                    items={businesses.map((b) => b.id)}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {businesses.map((business) => (
-                      <SortableRow
-                        key={business.id}
-                        business={business}
-                        getBrandName={getBrandName}
-                        onEdit={() => handleOpenModal(business)}
-                        onDelete={() => handleDelete(business.id)}
-                      />
-                    ))}
-                  </SortableContext>
-                </tbody>
-              </table>
-            </div>
-          </DndContext>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    {/* Drag handle column */}
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Brand</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Address</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Featured</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Media</th>
+                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {isMobile ? (
+                  // Mobile: render plain non-draggable rows
+                  businesses.map((business) => (
+                    <PlainRow
+                      key={business.id}
+                      business={business}
+                      getBrandName={getBrandName}
+                      onEdit={() => handleOpenModal(business)}
+                      onDelete={() => handleDelete(business.id)}
+                      onView={() => setViewBusiness(business)}
+                    />
+                  ))
+                ) : (
+                  // Desktop: enable DnD
+                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                    <SortableContext items={businesses.map((b) => b.id)} strategy={verticalListSortingStrategy}>
+                      {businesses.map((business) => (
+                        <SortableRow
+                          key={business.id}
+                          business={business}
+                          getBrandName={getBrandName}
+                          onEdit={() => handleOpenModal(business)}
+                          onDelete={() => handleDelete(business.id)}
+                          onView={() => setViewBusiness(business)}
+                        />
+                      ))}
+                    </SortableContext>
+                  </DndContext>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
+
+        
 
       <Modal
         isOpen={isModalOpen}
@@ -584,7 +645,8 @@ export default function BusinessesPage() {
             label="Working Hours"
             value={formData.working_hours}
             onChange={(e) => setFormData({ ...formData, working_hours: e.target.value })}
-            placeholder="e.g., Mon-Fri: 9AM-5PM"
+            placeholder="e.g., Mon-Fri:08:00-17:00; Sat:10:00-16:00; Sun:closed"
+            helperText={"Formats: 'Mon-Fri:08:00-17:00; Sat:10:00-16:00; Sun:closed', 'Mon:09:00-12:00,13:00-17:00', '24/7'. Use 24h HH:MM. Overnight ranges like 20:00-02:00 supported."}
           />
 
           <div className="grid grid-cols-2 gap-4">
@@ -829,6 +891,69 @@ export default function BusinessesPage() {
           </div>
         </form>
       </Modal>
+
+      {viewBusiness && (
+        <Modal
+          isOpen={!!viewBusiness}
+          onClose={() => setViewBusiness(null)}
+          title={viewBusiness.name}
+          size="lg"
+        >
+          <div className="space-y-4">
+            <div className="flex items-start gap-4">
+              <div className="flex-1">
+                <p className="text-sm text-gray-600">Brand: <span className="font-medium text-gray-800">{getBrandName(viewBusiness.brand_id)}</span></p>
+                <p className="text-sm text-gray-600">Address: <span className="font-medium text-gray-800">{viewBusiness.address || '-'}</span></p>
+                <p className="text-sm text-gray-600">Location: <span className="font-medium text-gray-800">{viewBusiness.location || '-'}</span></p>
+                <p className="text-sm text-gray-600">Rating: <span className="font-medium text-gray-800">{viewBusiness.rating ?? '-'}</span></p>
+                <p className="text-sm text-gray-600">Telephone: {viewBusiness.telephone ? <a className="text-purple-600" href={`tel:${viewBusiness.telephone}`}>{viewBusiness.telephone}</a> : '-'}</p>
+                <p className="text-sm text-gray-600">Email: {viewBusiness.email ? <a className="text-purple-600" href={`mailto:${viewBusiness.email}`}>{viewBusiness.email}</a> : '-'}</p>
+                <p className="text-sm text-gray-600">Website: {viewBusiness.website ? <a className="text-purple-600" href={viewBusiness.website} target="_blank" rel="noreferrer">{viewBusiness.website}</a> : '-'}</p>
+                <p className="text-sm text-gray-600">Price Range: <span className="font-medium text-gray-800">{viewBusiness.price_range || '-'}</span></p>
+                <p className="text-sm text-gray-600">
+                  Working Hours: 
+                  <span className="font-medium text-gray-800 whitespace-pre-wrap">
+                    {formatWorkingHoursDisplay(viewBusiness.working_hours)}
+                  </span>
+                </p>
+                <div className="mt-3 text-sm text-gray-700">
+                  <h4 className="font-semibold">Description</h4>
+                  <p className="mt-1 whitespace-pre-wrap">{viewBusiness.description || '-'}</p>
+                </div>
+              </div>
+              <div className="w-48">
+                {parseMedia(viewBusiness.media).length > 0 ? (
+                  <img src={parseMedia(viewBusiness.media)[0]} alt={viewBusiness.name} className="w-48 h-32 object-cover rounded" />
+                ) : (
+                  <div className="w-48 h-32 bg-gray-100 flex items-center justify-center rounded text-gray-400">No image</div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-semibold">Categories</h4>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(viewBusiness.categories || []).length > 0 ? (viewBusiness.categories || []).map((c: any) => (
+                  <span key={c.id} className="px-2 py-1 bg-gray-100 text-sm rounded text-gray-700">{c.name}</span>
+                )) : <span className="text-sm text-gray-500">None</span>}
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-semibold">Types</h4>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(viewBusiness.types || []).length > 0 ? (viewBusiness.types || []).map((t: any) => (
+                  <span key={t.id} className="px-2 py-1 bg-gray-100 text-sm rounded text-gray-700">{t.name}</span>
+                )) : <span className="text-sm text-gray-500">None</span>}
+              </div>
+            </div>
+
+            <div className="text-right">
+              <Button onClick={() => setViewBusiness(null)}>Close</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
